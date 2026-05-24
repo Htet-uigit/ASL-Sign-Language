@@ -13,9 +13,8 @@ with open("asl_class_indices.json") as f:
 
 print(f"Model ready. Classes: {class_names}")
 
-# ── SHIFTED GREEN BOUNDING BOX GUIDE DIMENSIONS (LOWERED VERTICALLY) ──────
-# Moved top from 60 to 140, and bottom from 360 to 440 to accommodate a sitting posture
-BOX_TOP, BOX_LEFT, BOX_BOTTOM, BOX_RIGHT = 140, 60, 440, 360
+
+BOX_TOP, BOX_LEFT, BOX_BOTTOM, BOX_RIGHT = 100, 40, 500, 440
 
 def preprocess_crop(pil_img: Image.Image) -> np.ndarray:
     """Crops the region inside the green guide box and prepares it for MobileNetV2."""
@@ -25,7 +24,7 @@ def preprocess_crop(pil_img: Image.Image) -> np.ndarray:
     return np.expand_dims(arr, axis=0)
 
 
-# ── LIVE WEBCAM INFERENCE PIPELINE ──────────────────────────────────────────
+#LIVE WEBCAM INFERENCE PIPELINE
 def run_live_inference(frame, current_sentence, auto_append, min_confidence, last_letter):
     if frame is None:
         return "-", 0.0, [], current_sentence, None, last_letter
@@ -42,7 +41,7 @@ def run_live_inference(frame, current_sentence, auto_append, min_confidence, las
     bar_df = [[class_names[i], float(preds[i])] for i in top5_idx]
 
     draw = ImageDraw.Draw(pil_img)
-    draw.rectangle([BOX_LEFT, BOX_TOP, BOX_RIGHT, BOX_BOTTOM], outline="#00FF00", width=4)
+    draw.rectangle([BOX_LEFT, BOX_TOP, BOX_RIGHT, BOX_BOTTOM], outline="#00FF00", width=5)
     annotated_frame = np.array(pil_img)
 
     new_sentence = current_sentence if current_sentence is not None else ""
@@ -66,7 +65,7 @@ def run_live_inference(frame, current_sentence, auto_append, min_confidence, las
     return letter, confidence, bar_df, new_sentence, annotated_frame, last_letter
 
 
-# ── REFERENCE DICTIONARY SEQUENCE GENERATOR ─────────────────────────────────
+#REFERENCE DICTIONARY SEQUENCE GENERATOR
 def generate_word_signs(input_word):
     if not input_word:
         return []
@@ -117,19 +116,31 @@ def append_letter(current_text, letter_to_add):
     return current_text + letter_to_add
 
 
-# ── UI LAYOUT DESIGN & THEME CONFIGURATION ──────────────────────────────────
+#PHONE-RESPONSIVE UI DESIGN & THEME CONFIGURATION
 CSS = """
-.container { max-width: 1200px; margin: auto; padding: 2rem 1rem; }
+.container { max-width: 100% !important; margin: auto; padding: 1rem 0.5rem; }
 .text-center { text-align: center; }
-.main-title { font-weight: 900 !important; font-size: 2.25rem !important; color: #1A202C !important; letter-spacing: -0.05em; margin-bottom: 0.5rem; }
-.section-header { font-weight: 800 !important; font-size: 1.25rem !important; color: #2D3748 !important; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; }
-.letter-btn { min-width: 38px !important; font-weight: bold !important; text-align: center; margin: 2px; padding: 4px !important; border-radius: 6px !important; }
-.special-btn { font-weight: bold !important; background-color: #EDF2F7 !important; margin: 2px; border-radius: 6px !important; }
-.sandbox-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; background-color: #F8FAFC; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.engine-card { border: 1px solid #CBD5E1; border-radius: 12px; padding: 20px; background-color: #FFFFFF; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 20px; }
-.metrics-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; background-color: #FFFFFF; margin-top: 20px; }
-.guide-card { background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-.guide-title { font-weight: 800 !important; font-size: 1.1rem !important; color: #1A202C !important; text-transform: uppercase; margin-bottom: 8px; }
+.main-title { font-weight: 900 !important; font-size: 1.75rem !important; color: #1A202C !important; letter-spacing: -0.05em; margin-bottom: 0.25rem; }
+.section-header { font-weight: 800 !important; font-size: 1.1rem !important; color: #2D3748 !important; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; }
+
+/* Responsive Keyboard Sizing for Mobile Fingers */
+.letter-btn { min-width: 34px !important; font-weight: bold !important; text-align: center; margin: 1px; padding: 6px 2px !important; font-size: 0.85rem !important; border-radius: 6px !important; }
+.special-btn { font-weight: bold !important; background-color: #EDF2F7 !important; margin: 1px; font-size: 0.8rem !important; padding: 6px 4px !important; border-radius: 6px !important; }
+
+.sandbox-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; background-color: #F8FAFC; }
+.engine-card { border: 1px solid #CBD5E1; border-radius: 12px; padding: 15px; background-color: #FFFFFF; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 15px; }
+.metrics-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 15px; background-color: #FFFFFF; margin-top: 15px; }
+.guide-card { background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.guide-title { font-weight: 800 !important; font-size: 1rem !important; color: #1A202C !important; text-transform: uppercase; margin-bottom: 4px; }
+
+/* Custom CSS to optimize layout viewports on mobile devices */
+@media (max-width: 768px) {
+    .main-title { font-size: 1.4rem !important; }
+    .container { padding: 0.25rem; }
+    /* Keeps image containers from looking microscopic on small displays */
+    div[data-testid="image"] { min-height: 260px !important; }
+    .letter-btn { min-width: 28px !important; font-size: 0.75rem !important; padding: 4px 1px !important; }
+}
 """
 
 with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
@@ -137,7 +148,7 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
         """
         <div class="text-center">
             <h1 class="main-title">American Sign Language Real-Time Translator</h1>
-            <p style="color: #4A5568; font-size: 1.15rem; font-weight: 500; margin-bottom: 1.5rem;">Live Neural Streaming Engine & Interactive Sandbox</p>
+            <p style="color: #4A5568; font-size: 1rem; font-weight: 500; margin-bottom: 1rem;">Live Neural Streaming Engine & Interactive Sandbox</p>
         </div>
         """
     )
@@ -146,27 +157,24 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
 
     # ── ROW 1: CAMERA SIDE-BY-SIDE WITH THE REFERENCE DICTIONARY ─────────────────
     with gr.Row():
-        # Left Side Column: Camera Inputs and Adjustments
-        with gr.Column(scale=1):
+        with gr.Column(scale=1, min_width=300):
             with gr.Group(elem_classes=["guide-card"]):
                 gr.Markdown(
                     """
                     <div class="guide-title">Webcam Guide</div>
-                    
-                    Position your hand inside the lowered **Green Box**. High confidence signs automatically append below.
+                    Fit your hand gesture inside the expanded **Green Box**.
                     """
                 )
             webcam_img = gr.Image(sources=["webcam"], type="numpy", label="Live Camera Input", streaming=True)
             output_feed = gr.Image(type="numpy", label="Processed Model View Box Overlay")
             
             with gr.Row():
-                auto_webcam = gr.Checkbox(value=True, label="Auto-Append Signs")
-                confidence_slider = gr.Slider(minimum=10.0, maximum=95.0, value=75.0, step=5.0, label="Append Threshold")
+                auto_webcam = gr.Checkbox(value=True, label="Auto-Append")
+                confidence_slider = gr.Slider(minimum=10.0, maximum=95.0, value=75.0, step=5.0, label="Threshold")
 
-        # Right Side Column: Sandbox Dictionary Pictures 
-        with gr.Column(scale=1):
+        with gr.Column(scale=1, min_width=300):
             with gr.Group(elem_classes=["sandbox-card"]):
-                gr.Markdown("<div class='section-header'>ASL Dictionary</div>")
+                gr.Markdown("<div class='section-header'>ASL Sandbox Learning Dictionary</div>")
                 
                 word_input = gr.Textbox(
                     label="Type a word/letter below to see its reference sign instantly:", 
@@ -178,9 +186,9 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
                 sign_gallery = gr.Gallery(
                     label="Assembled Word Reference Signs", 
                     show_label=False, 
-                    columns=4, 
+                    columns=3, 
                     rows=2, 
-                    height="280px",
+                    height="240px",
                     object_fit="contain"
                 )
                 
@@ -202,7 +210,7 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
                     btn_del = gr.Button("DEL", elem_classes=["special-btn"], size="sm")
                     btn_nothing = gr.Button("NOTHING", elem_classes=["special-btn"], size="sm")
 
-    # ── ROW 2: LIVE TEXT TRANSLATION OUTPUT CANVAS ────────────────────────────────
+    #ROW 2: LIVE TEXT TRANSLATION OUTPUT CANVAS 
     with gr.Group(elem_classes=["engine-card"]):
         gr.Markdown("<div class='section-header'>Spelled Output Processing Engine</div>")
         sentence_box = gr.Textbox(
@@ -212,17 +220,16 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
         )
         btn_clear = gr.Button("Reset Text Canvas", variant="stop")
 
-    # ── ROW 3: PROBABILITIES & METRICS MATRICES (MOVED TO THE BOTTOM) ─────────────
+    #ROW 3: PROBABILITIES & METRICS MATRICES (BOTTOM) 
     with gr.Group(elem_classes=["metrics-card"]):
         gr.Markdown("<div class='section-header'>Real-Time Classification Probabilities</div>")
         with gr.Row():
-            with gr.Column(scale=1):
+            with gr.Column(scale=1, min_width=150):
                 result_label = gr.Label(label="Detected Sign Character", value="-")
-            with gr.Column(scale=1):
+            with gr.Column(scale=1, min_width=150):
                 conf_bar = gr.Label(label="Confidence Matrix Group")
-            with gr.Column(scale=2):
+            with gr.Column(scale=2, min_width=250):
                 top5_chart = gr.Dataframe(headers=["Class Sign", "Probability Conf"], datatype=["str", "number"])
-
 
     # ── WEBCAM REAL-TIME LOOP EVENT BINDER ──────────────────────────────────
     webcam_img.stream(
@@ -232,18 +239,15 @@ with gr.Blocks(title="ASL Real-Time Suite", css=CSS) as demo:
         show_progress="none"
     )
 
-    # Special Control Sandbox Button Clicks
     btn_space.click(fn=lambda t: append_letter(t, "SPACE"), inputs=[word_input], outputs=[word_input])
     btn_del.click(fn=lambda t: append_letter(t, "DEL"), inputs=[word_input], outputs=[word_input])
     btn_nothing.click(fn=lambda t: append_letter(t, "NOTHING"), inputs=[word_input], outputs=[word_input])
 
-    # Dynamic gallery reference auto-update trigger
     word_input.change(fn=generate_word_signs, inputs=[word_input], outputs=[sign_gallery])
 
-    # Reset Canvas Action
     def reset_system():
         return "", "", []
     btn_clear.click(fn=reset_system, outputs=[sentence_box, word_input, sign_gallery])
 
-# Launch on port 7861 cleanly
-demo.launch(share=False)
+# Standard cloud deployment configuration launch setup
+demo.launch()
