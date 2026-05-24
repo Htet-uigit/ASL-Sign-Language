@@ -9,7 +9,7 @@ pinned: false
 license: mit
 ---
 
-# ✋ ASL Real-Time Translator
+# ASL Real-Time Translator
 
 A real-time **American Sign Language (ASL)** letter recognition app powered by **MobileNetV2**.
 
